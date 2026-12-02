@@ -598,11 +598,11 @@ export default function App() {
           >Get in touch</a>
           {' '}or write to{' '}
           <a
-            href="mailto:info@agenticsis.top"
+            href="mailto:info@agenticsis.ch"
             style={{ color: '#8b5cf6', fontWeight: 600, textDecoration: 'none' }}
             onMouseEnter={e => (e.currentTarget.style.color = '#a78bfa')}
             onMouseLeave={e => (e.currentTarget.style.color = '#8b5cf6')}
-          >info@agenticsis.top</a>
+          >info@agenticsis.ch</a>
           {' '}— we'll make it yours.
         </p>
       </div>
