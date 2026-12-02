@@ -1,73 +1,55 @@
-# React + TypeScript + Vite
+# Agenticsis Slides
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser tool that generates a presentation from a topic, with a chart or diagram on each slide, using Claude through your own Anthropic API key.
 
-Currently, two official plugins are available:
+**Live demo:** https://agenticsis-slides.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+- Generates a deck from a topic, with a slide count you choose (5 to 15, default 8) and theme colours.
+- Uses six slide types: hero, bullets, split, quote, call to action and statistic.
+- Generates a chart or diagram for each slide (bar, line, donut, comparison and similar) as HTML and SVG. You can regenerate a graphic with your own prompt, skip it, or upload an image instead.
+- Lets you edit slide text, then present the deck in the browser with keyboard navigation.
+- Exports to PowerPoint (.pptx, with editable text), PDF (through the browser's print dialog) or a ZIP of PNG images.
+- Shows a running token count and an estimated cost.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it works and where your data goes
 
-## Expanding the ESLint configuration
+The app is a static front end. There is no server of ours and no database.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Your topic and the slide content are sent from your browser directly to the Anthropic API (`api.anthropic.com`) with your own API key. Anthropic processes those requests under your account and its own terms.
+- Your API key is stored in your browser's `localStorage` (key `agenticsis_api_key`) and is sent only to Anthropic. Anyone with access to your browser profile can read it, so use a key with a spend limit and remove it on shared computers.
+- While you present, the deck is auto-saved to `localStorage` (key `agenticsis_slides_session`) so you can resume it later in the same browser. Uploaded images are included when they fit; if the storage quota is exceeded they are dropped from the saved copy. Clear your site data to remove it.
+- Exports are created in your browser. Nothing is uploaded.
+- The page loads its fonts from Google Fonts, so Google sees an ordinary page request from your browser.
+- The repository contains no analytics code.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Run it locally
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # development server
+npm run build    # type-check and production build into dist/
+npm run lint     # ESLint
+npm run preview  # serve the production build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+No environment variables are needed: the key is entered in the app. The `.env.example` file lists `VITE_ANTHROPIC_API_KEY`, but the code does not read it. Node.js 20.19 or newer is recommended.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Stack
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+React 19, TypeScript, Vite, Tailwind CSS 4, Anthropic SDK (browser mode), PptxGenJS, html2canvas, JSZip, file-saver.
+
+## Limitations
+
+- Needs your own Anthropic API key; a deck makes several model calls (one for the outline plus one per graphic) and costs tokens on your account. The model (`claude-opus-4-6`) is hard-coded, so costs per deck are higher than with smaller models.
+- The charts are drawn from what the model remembers. There is no web search or data lookup, so figures, years and sources in the graphics and statistic slides can be wrong or out of date. Verify every number before you present it.
+- The PDF export uses the browser's print dialog, and the PDF and PNG exports are screenshots, not editable. Only the PPTX export keeps text editable.
+- Generated graphics are inserted into the page as HTML. Treat decks and sessions from unknown sources with the same care as any other web content.
+- There are no automated tests.
+
+## Status
+
+Stable free tool. Issues are welcome; there is no feature roadmap.
+
+Built by Sofía Salazar Mora with Claude Code as pair programmer. A free tool by [Agenticsis](https://agenticsis.ch).
